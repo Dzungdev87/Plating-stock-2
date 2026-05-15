@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 node_modules
 .next
 out
@@ -7,3 +8,14 @@ out
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+=======
+node_modules
+.next
+out
+.DS_Store
+.env.local
+.env
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+>>>>>>> a623ea677b0e5efd6af6a441798d4d174c7f9d40
