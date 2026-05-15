@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 {
   "name": "plating-stock-2",
   "version": "0.1.0",
@@ -28,34 +27,3 @@
     "typescript": "^5.6.2"
   }
 }
-=======
-{
-  "name": "plating-stock-2",
-  "version": "0.1.0",
-  "private": true,
-  "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "next lint"
-  },
-  "dependencies": {
-    "@supabase/supabase-js": "^2.0.0",
-    "@tailwindcss/forms": "^0.5.4",
-    "lucide-react": "^0.479.0",
-    "next": "^16.2.6",
-    "react": "18.3.1",
-    "react-dom": "18.3.1",
-    "recharts": "^2.8.0"
-  },
-  "devDependencies": {
-    "@types/node": "^20.14.0",
-    "@types/react": "^18.3.3",
-    "@types/react-dom": "^18.3.0",
-    "autoprefixer": "^10.4.19",
-    "postcss": "^8.4.37",
-    "tailwindcss": "^3.4.4",
-    "typescript": "^5.6.2"
-  }
-}
->>>>>>> a623ea677b0e5efd6af6a441798d4d174c7f9d40
