@@ -3,7 +3,7 @@ import { DashboardShell } from '@/components/DashboardShell';
 
 export const metadata: Metadata = {
   title: 'Dashboard tồn kho',
-  description: 'Bảng điều khiển tồn kho 4 kho theo model và lịch sử xuất nhập'
+  description: 'Bảng điều khiển tồn kho bộ phận Plating theo model và lịch sử xuất nhập'
 };
 
 export default function HomePage() {
