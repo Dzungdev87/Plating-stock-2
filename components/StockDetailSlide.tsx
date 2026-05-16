@@ -19,7 +19,7 @@ export function StockDetailSlide() {
   };
 
   const currentWarehouse = warehouses[currentIndex];
-  const currentStock = stockData[currentWarehouse];
+  const currentStock = stockData[currentWarehouse]?.filter(item => item.quantity > 0) || [];
 
   return (
     <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-soft">
@@ -53,31 +53,37 @@ export function StockDetailSlide() {
       </div>
 
       <div className="space-y-3">
-        {currentStock.map((item, index) => (
-          <div key={index} className="rounded-lg border border-slate-200 bg-white p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <h4 className="font-medium text-slate-900">{item.model}</h4>
-                <p className="text-sm text-slate-500">SKU: {item.sku}</p>
-                <div className="mt-1 flex gap-2">
-                  {Object.entries(item.attributes).map(([key, value]) => (
-                    <span
-                      key={key}
-                      className="inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-700"
-                    >
-                      {key}: {value}
-                    </span>
-                  ))}
+        {currentStock.length === 0 ? (
+          <div className="text-center py-10 text-slate-400 italic">
+            Kho này hiện không có model nào có tồn kho
+          </div>
+        ) : (
+          currentStock.map((item, index) => (
+            <div key={index} className="rounded-lg border border-slate-200 bg-white p-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h4 className="font-medium text-slate-900">{item.model}</h4>
+                  <p className="text-sm text-slate-500">SKU: {item.sku}</p>
+                  <div className="mt-1 flex gap-2">
+                    {Object.entries(item.attributes).map(([key, value]) => (
+                      <span
+                        key={key}
+                        className="inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-700"
+                      >
+                        {key}: {value}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+                <div className="text-right">
+                  <p className="text-2xl font-semibold text-slate-900">{item.quantity}</p>
+                  <p className="text-sm text-slate-500">cái</p>
                 </div>
               </div>
-              <div className="text-right">
-                <p className="text-2xl font-semibold text-slate-900">{item.quantity}</p>
-                <p className="text-sm text-slate-500">cái</p>
-              </div>
             </div>
-          </div>
-        ))}
+          ))
+        )}
       </div>
     </section>
   );
-}
+}

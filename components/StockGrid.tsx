@@ -27,19 +27,25 @@ export function StockGrid() {
     setMounted(true);
   }, []);
 
-  // Lấy tất cả tên model từ dữ liệu thực tế (không hard-code)
-  const allModelNames = models.map(m => m.name);
+  // Chỉ lấy những model có tồn kho > 0 (ít nhất tại 1 kho) để hiển thị trên chart
+  const activeModelNames = models
+    .filter(m => 
+      Object.values(stockData).some(items => 
+        items.some(item => item.model === m.name && item.quantity > 0)
+      )
+    )
+    .map(m => m.name);
 
   // Build chartData động theo tên model thực tế từ DB
   const chartData = Object.entries(stockData).map(([warehouse, items]) => {
     const entry: Record<string, string | number> = { warehouse };
-    allModelNames.forEach(modelName => {
+    activeModelNames.forEach(modelName => {
       entry[modelName] = items?.find(item => item.model === modelName)?.quantity ?? 0;
     });
     return entry;
   });
 
-  const hasData = mounted && chartData.length > 0 && allModelNames.length > 0;
+  const hasData = mounted && chartData.length > 0 && activeModelNames.length > 0;
 
   return (
     <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-soft">
@@ -63,7 +69,7 @@ export function StockGrid() {
               <YAxis tickLine={false} axisLine={false} />
               <Tooltip />
               <Legend />
-              {allModelNames.map((modelName, idx) => (
+              {activeModelNames.map((modelName, idx) => (
                 <Bar
                   key={modelName}
                   dataKey={modelName}
