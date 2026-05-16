@@ -49,9 +49,23 @@ export function WarehouseList() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm('Bạn có chắc muốn xóa kho này?')) return;
+    if (!confirm('Bạn có chắc muốn xóa kho này? Tất cả dữ liệu giao dịch liên quan cũng sẽ bị xóa.')) return;
 
     try {
+      setLoading(true);
+      
+      // Xóa các giao dịch liên quan trước (do schema chưa có ON DELETE CASCADE cho transactions)
+      const { error: transError } = await supabase
+        .from('transactions')
+        .delete()
+        .eq('warehouse_id', id);
+      
+      if (transError) {
+        console.error('Error deleting transactions:', transError);
+        throw transError;
+      }
+
+      // Xóa kho (stocks sẽ tự động xóa do có ON DELETE CASCADE trong schema)
       const { error } = await supabase
         .from('warehouses')
         .delete()
@@ -59,8 +73,12 @@ export function WarehouseList() {
 
       if (error) throw error;
       setWarehouses(warehouses.filter(w => w.id !== id));
-    } catch (err) {
-      alert('Lỗi khi xóa kho: ' + (err instanceof Error ? err.message : 'Unknown error'));
+    } catch (err: any) {
+      console.error('Full error details:', err);
+      const errorMessage = err.message || err.details || (typeof err === 'string' ? err : 'Unknown error');
+      alert('Lỗi khi xóa kho: ' + errorMessage);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -100,8 +118,10 @@ export function WarehouseList() {
         setWarehouses([...warehouses, newWarehouse]);
         setIsAdding(false);
       }
-    } catch (err) {
-      alert('Lỗi khi lưu kho: ' + (err instanceof Error ? err.message : 'Unknown error'));
+    } catch (err: any) {
+      console.error('Submit error:', err);
+      const errorMessage = err.message || err.details || 'Unknown error';
+      alert('Lỗi khi lưu kho: ' + errorMessage);
     }
   };
 

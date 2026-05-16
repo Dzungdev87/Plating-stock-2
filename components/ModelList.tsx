@@ -51,18 +51,37 @@ export function ModelList() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm('Bạn có chắc muốn xóa model này?')) return;
+    if (!confirm('Bạn có chắc muốn xóa model này? Tất cả dữ liệu giao dịch liên quan cũng sẽ bị xóa.')) return;
 
     try {
+      setLoading(true);
+      
+      // Xóa các giao dịch liên quan trước (do schema chưa có ON DELETE CASCADE cho transactions)
+      const { error: transError } = await supabase
+        .from('transactions')
+        .delete()
+        .eq('model_id', id);
+      
+      if (transError) {
+        console.error('Error deleting transactions:', transError);
+        throw transError;
+      }
+
+      // Xóa model (stocks sẽ tự động xóa do có ON DELETE CASCADE trong schema)
       const { error } = await supabase
         .from('models')
         .delete()
         .eq('id', id);
 
       if (error) throw error;
+      
       setModels(models.filter(m => m.id !== id));
-    } catch (err) {
-      alert('Lỗi khi xóa model: ' + (err instanceof Error ? err.message : 'Unknown error'));
+    } catch (err: any) {
+      console.error('Full error details:', err);
+      const errorMessage = err.message || err.details || (typeof err === 'string' ? err : 'Unknown error');
+      alert('Lỗi khi xóa model: ' + errorMessage);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -106,8 +125,10 @@ export function ModelList() {
         setModels([...models, newModel]);
         setIsAdding(false);
       }
-    } catch (err) {
-      alert('Lỗi khi lưu model: ' + (err instanceof Error ? err.message : 'Unknown error'));
+    } catch (err: any) {
+      console.error('Submit error:', err);
+      const errorMessage = err.message || err.details || 'Unknown error';
+      alert('Lỗi khi lưu model: ' + errorMessage);
     }
   };
 
