@@ -42,8 +42,8 @@ export function DashboardShell() {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-sm font-medium uppercase tracking-[0.24em] text-slate-500">Inventory Dashboard</p>
-            <h1 className="mt-2 text-3xl font-semibold text-slate-900">Theo dõi tồn kho 4 kho</h1>
-            <p className="mt-2 max-w-2xl text-slate-600">Live dashboard hiển thị tồn kho theo model, trạng thái kịp thời và lịch sử 5 giao dịch gần nhất.</p>
+            <h1 className="mt-2 text-3xl font-semibold text-slate-900">Theo dõi tồn kho bộ phận Plating </h1>
+            <p className="mt-2 max-w-2xl text-slate-600">Live dashboard hiển thị tồn kho theo model, trạng thái kịp thời và lịch sử 5 thay đổi gần nhất.</p>
           </div>
         </div>
       </header>
