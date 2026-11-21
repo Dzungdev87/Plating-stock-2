@@ -29,8 +29,8 @@ export function StockGrid() {
 
   // Chỉ lấy những model có tồn kho > 0 (ít nhất tại 1 kho) để hiển thị trên chart
   const activeModelNames = models
-    .filter(m => 
-      Object.values(stockData).some(items => 
+    .filter(m =>
+      Object.values(stockData).some(items =>
         items.some(item => item.model === m.name && item.quantity > 0)
       )
     )
@@ -52,7 +52,7 @@ export function StockGrid() {
       <div className="mb-6 flex items-center justify-between gap-4">
         <div>
           <h2 className="text-xl font-semibold text-slate-900">Tồn kho theo model</h2>
-          <p className="mt-1 text-sm text-slate-600">Tổng hợp tồn của 4 kho, cập nhật realtime.</p>
+          <p className="mt-1 text-sm text-slate-600">Tổng hợp tồn kho, cập nhật realtime.</p>
         </div>
       </div>
 
