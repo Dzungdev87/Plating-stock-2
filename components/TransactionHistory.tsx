@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useStock } from '@/contexts/StockContext';
 
-const PAGE_SIZE = 5;
+const PAGE_SIZE = 10;
 
 export function TransactionHistory() {
   const { transactions } = useStock();
@@ -33,7 +33,7 @@ export function TransactionHistory() {
           <p className="text-sm text-slate-600">
             {transactions.length > 0
               ? `Hiển thị ${page * PAGE_SIZE + 1}–${Math.min((page + 1) * PAGE_SIZE, transactions.length)} / ${transactions.length} giao dịch`
-              : '5 lượt gần nhất'}
+              : '50 lượt gần nhất'}
           </p>
         </div>
 

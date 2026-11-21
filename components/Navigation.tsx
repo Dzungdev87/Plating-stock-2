@@ -19,7 +19,7 @@ export function Navigation() {
         <div className="flex items-center justify-between sm:justify-start sm:gap-8">
           <div className="flex items-center gap-2">
             <BarChart3 className="h-6 w-6 text-indigo-600" />
-            <span className="text-lg font-semibold text-slate-900">Plating Stock</span>
+            <span className="text-lg font-semibold text-slate-900">Finishing Stock</span>
           </div>
 
           <div className="flex gap-1 sm:gap-4">

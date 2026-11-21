@@ -104,7 +104,7 @@ export function StockProvider({ children }: { children: ReactNode }) {
           models!inner(name)
         `)
         .order('created_at', { ascending: false })
-        .limit(20);
+        .limit(50);
 
       if (transactionsError) throw transactionsError;
 
@@ -257,7 +257,7 @@ export function StockProvider({ children }: { children: ReactNode }) {
         timestamp: new Date(newTransaction.created_at)
       };
 
-      setTransactions(prev => [localTransaction, ...prev.slice(0, 9)]); // Keep only 10 most recent
+      setTransactions(prev => [localTransaction, ...prev.slice(0, 49)]); // Keep only 50 most recent
 
     } catch (err) {
       console.error('Error adding transaction:', err);
@@ -287,7 +287,7 @@ export function StockProvider({ children }: { children: ReactNode }) {
     return () => {
       supabase.removeChannel(channel);
     };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (

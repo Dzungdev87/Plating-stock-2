@@ -5,7 +5,7 @@ import { StockProvider } from '@/contexts/StockContext';
 import { ToastProvider } from '@/components/ToastProvider';
 
 export const metadata: Metadata = {
-  title: 'Plating Stock',
+  title: 'Finishing Stock',
   description: 'Inventory management dashboard for 4 warehouses'
 };
 

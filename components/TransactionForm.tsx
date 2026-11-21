@@ -1,7 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-import { Package, ArrowUp, ArrowDown, Loader2 } from 'lucide-react';
+import { useState, useRef, useEffect } from 'react';
+import { Package, ArrowUp, ArrowDown, Loader2, Search, X, Check, ChevronDown } from 'lucide-react';
 import { useStock } from '@/contexts/StockContext';
 import { useToast } from '@/components/ToastProvider';
 
@@ -11,9 +11,40 @@ export function TransactionForm() {
   const [transactionType, setTransactionType] = useState<'IN' | 'OUT'>('IN');
   const [selectedWarehouse, setSelectedWarehouse] = useState('');
   const [selectedModel, setSelectedModel] = useState('');
+  const [modelSearch, setModelSearch] = useState('');
+  const [isModelDropdownOpen, setIsModelDropdownOpen] = useState(false);
   const [quantity, setQuantity] = useState('');
   const [note, setNote] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setIsModelDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const selectedWarehouseObj = warehouses.find(w => w.id === selectedWarehouse);
+  const selectedModelObj = models.find(m => m.id === selectedModel);
+
+  const filteredModels = models.filter((model) => {
+    const keyword = modelSearch.trim().toLowerCase();
+    if (!keyword) return true;
+    return (
+      model.name.toLowerCase().includes(keyword) ||
+      model.sku.toLowerCase().includes(keyword)
+    );
+  });
+
+  const getModelStockInSelectedWarehouse = (modelName: string) => {
+    if (!selectedWarehouseObj) return null;
+    return stockData[selectedWarehouseObj.name]?.find(item => item.model === modelName)?.quantity ?? 0;
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -135,24 +166,110 @@ export function TransactionForm() {
           </select>
         </div>
 
-        {/* Model Selection */}
-        <div>
+        {/* Model Selection (Searchable Combobox) */}
+        <div ref={dropdownRef} className="relative">
           <label className="block text-sm font-medium text-slate-700 mb-2">
             Chọn model
           </label>
-          <select
-            value={selectedModel}
-            onChange={(e) => setSelectedModel(e.target.value)}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-indigo-500 focus:outline-none"
-            required
-          >
-            <option value="">Chọn model...</option>
-            {models.map((model) => (
-              <option key={model.id} value={model.id}>
-                {model.name} ({model.sku})
-              </option>
-            ))}
-          </select>
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <input
+              type="text"
+              value={
+                isModelDropdownOpen
+                  ? modelSearch
+                  : selectedModelObj
+                    ? `${selectedModelObj.name} (${selectedModelObj.sku})`
+                    : modelSearch
+              }
+              onFocus={() => {
+                setIsModelDropdownOpen(true);
+              }}
+              onChange={(e) => {
+                setModelSearch(e.target.value);
+                setSelectedModel('');
+                setIsModelDropdownOpen(true);
+              }}
+              placeholder="Gõ tên model hoặc SKU để tìm nhanh..."
+              className="w-full rounded-lg border border-slate-300 py-2 pl-9 pr-16 text-slate-900 focus:border-indigo-500 focus:outline-none"
+            />
+            <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
+              {(selectedModel || modelSearch) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedModel('');
+                    setModelSearch('');
+                    setIsModelDropdownOpen(true);
+                  }}
+                  className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                  title="Xóa lựa chọn"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setIsModelDropdownOpen((prev) => !prev)}
+                className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                title="Mở danh sách"
+              >
+                <ChevronDown className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+
+          {selectedModelObj && selectedWarehouseObj && (
+            <p className="mt-1.5 text-xs text-slate-500">
+              Tồn kho hiện tại tại <span className="font-medium text-slate-700">{selectedWarehouseObj.name}</span>:{' '}
+              <span className="font-semibold text-indigo-600">
+                {getModelStockInSelectedWarehouse(selectedModelObj.name)} cái
+              </span>
+            </p>
+          )}
+
+          {isModelDropdownOpen && (
+            <div className="absolute z-30 mt-1 max-h-64 w-full overflow-y-auto rounded-xl border border-slate-200 bg-white py-1 shadow-lg">
+              {filteredModels.length === 0 ? (
+                <div className="px-4 py-3 text-sm text-slate-500 text-center">
+                  Không tìm thấy model phù hợp với &ldquo;{modelSearch}&rdquo;
+                </div>
+              ) : (
+                filteredModels.map((model) => {
+                  const isSelected = model.id === selectedModel;
+                  const stockInWh = getModelStockInSelectedWarehouse(model.name);
+                  return (
+                    <button
+                      type="button"
+                      key={model.id}
+                      onClick={() => {
+                        setSelectedModel(model.id);
+                        setModelSearch('');
+                        setIsModelDropdownOpen(false);
+                      }}
+                      className={`flex w-full items-center justify-between px-4 py-2.5 text-left text-sm transition-colors ${isSelected
+                          ? 'bg-indigo-50 text-indigo-700 font-medium'
+                          : 'text-slate-700 hover:bg-slate-50'
+                        }`}
+                    >
+                      <div>
+                        <span className="font-medium text-slate-900">{model.name}</span>{' '}
+                        <span className="text-xs text-slate-500">({model.sku})</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        {stockInWh !== null && (
+                          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600">
+                            Tồn: {stockInWh}
+                          </span>
+                        )}
+                        {isSelected && <Check className="h-4 w-4 text-indigo-600" />}
+                      </div>
+                    </button>
+                  );
+                })
+              )}
+            </div>
+          )}
         </div>
 
         {/* Quantity */}
