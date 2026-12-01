@@ -1,44 +1,19 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Plus, Edit, Trash2, Loader2 } from 'lucide-react';
 import { WarehouseForm } from './WarehouseForm';
 import { supabase } from '@/lib/supabaseClient';
-
-interface Warehouse {
-  id: string;
-  name: string;
-  code: string;
-}
+import { useStock } from '@/contexts/StockContext';
 
 export function WarehouseList() {
-  const [warehouses, setWarehouses] = useState<Warehouse[]>([]);
+  const { warehouses, loading: contextLoading, error: contextError, syncCatalogState, refreshData } = useStock();
   const [isAdding, setIsAdding] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [mutating, setMutating] = useState(false);
 
-  // Fetch warehouses from Supabase
-  const fetchWarehouses = async () => {
-    try {
-      setLoading(true);
-      const { data, error } = await supabase
-        .from('warehouses')
-        .select('*')
-        .order('name');
-
-      if (error) throw error;
-      setWarehouses(data || []);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to fetch warehouses');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchWarehouses();
-  }, []);
+  const loading = contextLoading || mutating;
+  const error = contextError;
 
   const handleAdd = () => {
     setIsAdding(true);
@@ -52,7 +27,7 @@ export function WarehouseList() {
     if (!confirm('Bạn có chắc muốn xóa kho này? Tất cả dữ liệu giao dịch liên quan cũng sẽ bị xóa.')) return;
 
     try {
-      setLoading(true);
+      setMutating(true);
       
       // Xóa các giao dịch liên quan trước (do schema chưa có ON DELETE CASCADE cho transactions)
       const { error: transError } = await supabase
@@ -72,13 +47,13 @@ export function WarehouseList() {
         .eq('id', id);
 
       if (error) throw error;
-      setWarehouses(warehouses.filter(w => w.id !== id));
+      syncCatalogState(warehouses.filter(w => w.id !== id), undefined);
     } catch (err: any) {
       console.error('Full error details:', err);
       const errorMessage = err.message || err.details || (typeof err === 'string' ? err : 'Unknown error');
       alert('Lỗi khi xóa kho: ' + errorMessage);
     } finally {
-      setLoading(false);
+      setMutating(false);
     }
   };
 
@@ -96,11 +71,14 @@ export function WarehouseList() {
 
         if (error) throw error;
 
-        setWarehouses(warehouses.map(w =>
-          w.id === editingId
-            ? { ...w, ...data }
-            : w
-        ));
+        syncCatalogState(
+          warehouses.map(w =>
+            w.id === editingId
+              ? { ...w, ...data }
+              : w
+          ),
+          undefined
+        );
         setEditingId(null);
       } else {
         // Add new warehouse
@@ -110,12 +88,12 @@ export function WarehouseList() {
             name: data.name,
             code: data.code
           })
-          .select()
+          .select('id, name, code')
           .single();
 
         if (error) throw error;
 
-        setWarehouses([...warehouses, newWarehouse]);
+        syncCatalogState([...warehouses, newWarehouse], undefined);
         setIsAdding(false);
       }
     } catch (err: any) {
@@ -139,7 +117,7 @@ export function WarehouseList() {
       <div className="text-center py-8 text-red-600">
         Lỗi: {error}
         <button
-          onClick={fetchWarehouses}
+          onClick={refreshData}
           className="ml-4 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
         >
           Thử lại

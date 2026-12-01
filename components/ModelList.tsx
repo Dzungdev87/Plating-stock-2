@@ -1,46 +1,19 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Plus, Edit, Trash2, Loader2 } from 'lucide-react';
 import { ModelForm } from './ModelForm';
 import { supabase } from '@/lib/supabaseClient';
-
-interface Model {
-  id: string;
-  name: string;
-  sku: string;
-  description?: string;
-  attributes: Record<string, string>;
-}
+import { useStock } from '@/contexts/StockContext';
 
 export function ModelList() {
-  const [models, setModels] = useState<Model[]>([]);
+  const { models, loading: contextLoading, error: contextError, syncCatalogState, refreshData } = useStock();
   const [isAdding, setIsAdding] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [mutating, setMutating] = useState(false);
 
-  // Fetch models from Supabase
-  const fetchModels = async () => {
-    try {
-      setLoading(true);
-      const { data, error } = await supabase
-        .from('models')
-        .select('*')
-        .order('name');
-
-      if (error) throw error;
-      setModels(data || []);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to fetch models');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchModels();
-  }, []);
+  const loading = contextLoading || mutating;
+  const error = contextError;
 
   const handleAdd = () => {
     setIsAdding(true);
@@ -54,7 +27,7 @@ export function ModelList() {
     if (!confirm('Bạn có chắc muốn xóa model này? Tất cả dữ liệu giao dịch liên quan cũng sẽ bị xóa.')) return;
 
     try {
-      setLoading(true);
+      setMutating(true);
       
       // Xóa các giao dịch liên quan trước (do schema chưa có ON DELETE CASCADE cho transactions)
       const { error: transError } = await supabase
@@ -75,13 +48,13 @@ export function ModelList() {
 
       if (error) throw error;
       
-      setModels(models.filter(m => m.id !== id));
+      syncCatalogState(undefined, models.filter(m => m.id !== id));
     } catch (err: any) {
       console.error('Full error details:', err);
       const errorMessage = err.message || err.details || (typeof err === 'string' ? err : 'Unknown error');
       alert('Lỗi khi xóa model: ' + errorMessage);
     } finally {
-      setLoading(false);
+      setMutating(false);
     }
   };
 
@@ -101,11 +74,14 @@ export function ModelList() {
 
         if (error) throw error;
 
-        setModels(models.map(m =>
-          m.id === editingId
-            ? { ...m, ...data }
-            : m
-        ));
+        syncCatalogState(
+          undefined,
+          models.map(m =>
+            m.id === editingId
+              ? { ...m, ...data }
+              : m
+          )
+        );
         setEditingId(null);
       } else {
         // Add new model
@@ -117,12 +93,18 @@ export function ModelList() {
             description: data.description,
             attributes: data.attributes
           })
-          .select()
+          .select('id, name, sku, description, attributes')
           .single();
 
         if (error) throw error;
 
-        setModels([...models, newModel]);
+        syncCatalogState(undefined, [
+          ...models,
+          {
+            ...newModel,
+            attributes: (newModel.attributes as Record<string, string>) || {}
+          }
+        ]);
         setIsAdding(false);
       }
     } catch (err: any) {
@@ -146,7 +128,7 @@ export function ModelList() {
       <div className="text-center py-8 text-red-600">
         Lỗi: {error}
         <button
-          onClick={fetchModels}
+          onClick={refreshData}
           className="ml-4 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
         >
           Thử lại
@@ -179,7 +161,7 @@ export function ModelList() {
                   <p className="mt-1 text-sm text-slate-600">{model.description}</p>
                 )}
                 <div className="mt-2 flex flex-wrap gap-2">
-                  {Object.entries(model.attributes).map(([key, value]) => (
+                  {Object.entries(model.attributes || {}).map(([key, value]) => (
                     <span
                       key={key}
                       className="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-800"
@@ -223,7 +205,7 @@ export function ModelList() {
                     name: model.name,
                     sku: model.sku,
                     description: model.description || '',
-                    attributes: model.attributes
+                    attributes: model.attributes || {}
                   } : undefined;
                 })()
               : undefined

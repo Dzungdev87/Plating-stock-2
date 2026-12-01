@@ -43,7 +43,7 @@ export function DashboardShell() {
           <div>
             <p className="text-sm font-medium uppercase tracking-[0.24em] text-slate-500">Inventory Dashboard</p>
             <h1 className="mt-2 text-3xl font-semibold text-slate-900">Theo dõi tồn kho bộ phận Finishing </h1>
-            <p className="mt-2 max-w-2xl text-slate-600">Live dashboard hiển thị tồn kho theo model, trạng thái kịp thời và lịch sử 50 thay đổi gần nhất.</p>
+            <p className="mt-2 max-w-2xl text-slate-600">Live dashboard hiển thị tồn kho theo model, trạng thái kịp thời và tra cứu lịch sử 6 tháng gần nhất.</p>
           </div>
         </div>
       </header>
